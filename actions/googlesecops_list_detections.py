@@ -116,7 +116,10 @@ class ListDetectionsAction(BaseAction):
             )
 
         # Validate alert_state
-        if params["alert_state"] and params["alert_state"].upper() not in consts.VALID_DETECTIONS_ALERT_STATE:
+        if (
+            params["alert_state"]
+            and params["alert_state"].upper() not in consts.VALID_DETECTIONS_ALERT_STATE
+        ):
             self._action_result.set_status(
                 phantom.APP_ERROR,
                 f"Invalid alert_state. Must be one of: {', '.join(consts.VALID_DETECTIONS_ALERT_STATE)}",
@@ -124,7 +127,10 @@ class ListDetectionsAction(BaseAction):
             return None
 
         # Validate list_basis
-        if params["list_basis"] and params["list_basis"].upper() not in consts.VALID_DETECTIONS_LIST_BASIS:
+        if (
+            params["list_basis"]
+            and params["list_basis"].upper() not in consts.VALID_DETECTIONS_LIST_BASIS
+        ):
             self._action_result.set_status(
                 phantom.APP_ERROR,
                 f"Invalid list_basis. Must be one of: {', '.join(consts.VALID_DETECTIONS_LIST_BASIS)}",
@@ -141,7 +147,9 @@ class ListDetectionsAction(BaseAction):
 
     def _handle_preset_time_range(self, params):
         """Handle preset time range validation and calculation."""
-        self._connector.debug_print(f"[list_detections] Validating preset_time_range: {params['preset_time_range']}")
+        self._connector.debug_print(
+            f"[list_detections] Validating preset_time_range: {params['preset_time_range']}"
+        )
 
         ret_val, preset_dt = self._connector.validator.validate_time_parameter(
             self._action_result,
@@ -173,7 +181,9 @@ class ListDetectionsAction(BaseAction):
                 "Both start_time and end_time are required when preset_time_range is not specified.",
             )
 
-        self._connector.debug_print(f"[list_detections] Validating time range: start_time={params['start_time']}, end_time={params['end_time']}")
+        self._connector.debug_print(
+            f"[list_detections] Validating time range: start_time={params['start_time']}, end_time={params['end_time']}"
+        )
 
         # Validate start_time
         ret_val, start_dt = self._connector.validator.validate_time_parameter(
@@ -214,7 +224,9 @@ class ListDetectionsAction(BaseAction):
 
         if not params["rule_id"]:
             params["rule_id"] = "-"
-            self._connector.debug_print("[list_detections] No rule_id provided, fetching detections for all rules with all versions.")
+            self._connector.debug_print(
+                "[list_detections] No rule_id provided, fetching detections for all rules with all versions."
+            )
 
         return phantom.APP_SUCCESS
 

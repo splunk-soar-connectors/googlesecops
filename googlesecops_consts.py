@@ -44,10 +44,14 @@ SUCCESS_TEST_CONNECTIVITY = "Test Connectivity Passed"
 ERROR_TEST_CONNECTIVITY = "Test Connectivity Failed"
 REQUEST_DEFAULT_TIMEOUT = 30
 ACTION_SUCCESS_RESPONSE = "Action {action} has been executed successfully"
-GOOGLESECOPS_UNAVAILABLE_MESSAGE_ERROR = "Error message unavailable. Please check the asset configuration and|or action parameters."
+GOOGLESECOPS_UNAVAILABLE_MESSAGE_ERROR = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters."
+)
 
 ERROR_INVALID_INT_PARAM = "Please provide a valid integer value in the '{key}' parameter"
-ERROR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters"
+ERROR_MESSAGE_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters"
+)
 EMPTY_RESPONSE_STATUS_CODES = [200, 204]
 ERROR_INVALID_SELECTION = "Invalid '{0}' selected. Must be one of: {1}."
 ERROR_GENERAL_MESSAGE = "Status code: {0}, Data from server: {1}"

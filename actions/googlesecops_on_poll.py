@@ -142,7 +142,9 @@ class OnPollAction(BaseAction):
         # Priority 2: Check for page_start_time in state
         page_start_time = state.get("page_start_time")
         if page_start_time:
-            self._connector.save_progress(f"Resuming from page_start_time in state: {page_start_time}")
+            self._connector.save_progress(
+                f"Resuming from page_start_time in state: {page_start_time}"
+            )
             return None, page_start_time, previous_start_time
 
         # Priority 3: Use start_time from config params
@@ -154,7 +156,9 @@ class OnPollAction(BaseAction):
         page_start_time = self._connector.client.start_time
 
         if not page_start_time:
-            self._connector.debug_print("[on_poll] No start_time configured, defaulting to last 1 day")
+            self._connector.debug_print(
+                "[on_poll] No start_time configured, defaulting to last 1 day"
+            )
             start_dt = datetime.now(UTC) - timedelta(days=1)
         else:
             # Validate that configured start_time is not more than 7 days in the past
@@ -167,12 +171,16 @@ class OnPollAction(BaseAction):
             )
 
             if phantom.is_fail(ret_val):
-                self._connector.save_progress("Configured start_time is more than 7 days in the past or invalid. Using last 1 day instead.")
+                self._connector.save_progress(
+                    "Configured start_time is more than 7 days in the past or invalid. Using last 1 day instead."
+                )
                 start_dt = datetime.now(UTC) - timedelta(days=1)
 
             api_limit = datetime.now(UTC) - timedelta(days=7) + timedelta(minutes=1)
             if start_dt < api_limit:
-                self._connector.save_progress("start_time is at the 7-day API boundary; adjusting by 1 minute to stay within limit.")
+                self._connector.save_progress(
+                    "start_time is at the 7-day API boundary; adjusting by 1 minute to stay within limit."
+                )
                 start_dt = api_limit
 
         page_start_time = start_dt.strftime(DATE_FORMAT_RFC3339)
@@ -181,10 +189,14 @@ class OnPollAction(BaseAction):
 
     def _setup_poll_now_pagination(self):
         """Setup pagination for poll now."""
-        configured_time = self._connector.client.start_time_poll_now or self._connector.client.start_time
+        configured_time = (
+            self._connector.client.start_time_poll_now or self._connector.client.start_time
+        )
 
         if not configured_time:
-            self._connector.debug_print("[on_poll] No start_time configured for poll_now, defaulting to last 1 day")
+            self._connector.debug_print(
+                "[on_poll] No start_time configured for poll_now, defaulting to last 1 day"
+            )
             start_dt = datetime.now(UTC) - timedelta(days=1)
         else:
             ret_val, start_dt = self._connector.validator.validate_time_parameter(
@@ -196,14 +208,18 @@ class OnPollAction(BaseAction):
             )
 
             if phantom.is_fail(ret_val):
-                self._connector.save_progress("Configured start_time is more than 7 days in the past or invalid. Using last 1 day instead.")
+                self._connector.save_progress(
+                    "Configured start_time is more than 7 days in the past or invalid. Using last 1 day instead."
+                )
                 start_dt = datetime.now(UTC) - timedelta(days=1)
 
             # Apply buffer so the timestamp never sits exactly on the 7-day boundary
             # by the time the API processes the request (connection setup + latency).
             api_limit = datetime.now(UTC) - timedelta(days=7) + timedelta(minutes=5)
             if start_dt < api_limit:
-                self._connector.save_progress("start_time is at the 7-day API boundary; adjusting by 5 minutes to stay within limit.")
+                self._connector.save_progress(
+                    "start_time is at the 7-day API boundary; adjusting by 5 minutes to stay within limit."
+                )
                 start_dt = api_limit
 
         page_start_time = start_dt.strftime(DATE_FORMAT_RFC3339)
@@ -234,21 +250,29 @@ class OnPollAction(BaseAction):
                 self._connector.save_progress(f"Will exclude detections with rule IDs: {rule_ids}")
             else:
                 self._included_rule_ids = set(rule_ids)
-                self._connector.save_progress(f"Will include only detections with rule ids: {rule_ids}")
+                self._connector.save_progress(
+                    f"Will include only detections with rule ids: {rule_ids}"
+                )
 
         rule_names = self._connector.client.rule_names_for_ingestion
         exclude_rule_names = self._connector.client.exclude_rule_names
 
         if rule_names and rule_names != ["-"]:
             if exclude_rule_names and rule_ids and not exclude_rule_ids:
-                self._connector.save_progress("Warning: Excluding rule names while including rule IDs may produce unexpected results.")
+                self._connector.save_progress(
+                    "Warning: Excluding rule names while including rule IDs may produce unexpected results."
+                )
 
             if exclude_rule_names:
                 self._excluded_rule_names = set(rule_names)
-                self._connector.save_progress(f"Will exclude detections with rule names: {rule_names}")
+                self._connector.save_progress(
+                    f"Will exclude detections with rule names: {rule_names}"
+                )
             else:
                 self._included_rule_names = set(rule_names)
-                self._connector.save_progress(f"Will include only detections with rule names: {rule_names}")
+                self._connector.save_progress(
+                    f"Will include only detections with rule names: {rule_names}"
+                )
 
     def _make_streaming_request(
         self,
@@ -366,7 +390,9 @@ class OnPollAction(BaseAction):
         if poll_timeout is None:
             poll_timeout = consts.POLL_TIMEOUT
 
-        self._connector.save_progress(f"Stream connection established. Processing detections (timeout: {poll_timeout / 60:.0f} minutes)...")
+        self._connector.save_progress(
+            f"Stream connection established. Processing detections (timeout: {poll_timeout / 60:.0f} minutes)..."
+        )
 
         stream_state = self._init_stream_state()
 
@@ -383,7 +409,9 @@ class OnPollAction(BaseAction):
                 if self._handle_error_batch(batch):
                     break
 
-                if self._handle_heartbeat_batch(batch, stream_state, is_poll_now, previous_start_time):
+                if self._handle_heartbeat_batch(
+                    batch, stream_state, is_poll_now, previous_start_time
+                ):
                     continue
 
                 # Extract continuation tokens
@@ -432,7 +460,9 @@ class OnPollAction(BaseAction):
         """Check if poll timeout has been reached."""
         elapsed_time = time.time() - stream_state["poll_start_time"]
         if elapsed_time >= poll_timeout:
-            self._connector.save_progress(f"Poll timeout reached ({poll_timeout / 60:.0f} minutes). Closing connection gracefully.")
+            self._connector.save_progress(
+                f"Poll timeout reached ({poll_timeout / 60:.0f} minutes). Closing connection gracefully."
+            )
             return True
         return False
 
@@ -442,7 +472,10 @@ class OnPollAction(BaseAction):
         time_since_last_detection = current_time - stream_state["last_activity_time"]
         time_since_last_log = current_time - stream_state["last_idle_log_time"]
 
-        if time_since_last_detection >= stream_state["idle_log_interval"] and time_since_last_log >= stream_state["idle_log_interval"]:
+        if (
+            time_since_last_detection >= stream_state["idle_log_interval"]
+            and time_since_last_log >= stream_state["idle_log_interval"]
+        ):
             self._connector.save_progress(
                 f"Waiting for detections... (idle for {int(time_since_last_detection)}s, "
                 f"total detections: {stream_state['detection_count']}, heartbeats: {stream_state['heartbeat_count']})"
@@ -470,7 +503,9 @@ class OnPollAction(BaseAction):
                 # Heartbeat with nextPageStartTime indicates boundary between windows.
                 # Clear any stale page token so next cycle starts from page_start_time.
                 stream_state["last_page_token"] = None
-                self._connector.debug_print(f"pageStartTime from heartbeat: {stream_state['last_page_start_time']}")
+                self._connector.debug_print(
+                    f"pageStartTime from heartbeat: {stream_state['last_page_start_time']}"
+                )
                 if not is_poll_now:
                     self._save_state(
                         page_start_time=stream_state.get("last_page_start_time"),
@@ -494,15 +529,21 @@ class OnPollAction(BaseAction):
         if next_page_start_time and not next_page_token:
             stream_state["last_page_start_time"] = next_page_start_time
             stream_state["last_page_token"] = None
-            self._connector.debug_print(f"Received nextPageStartTime: {stream_state['last_page_start_time']}")
+            self._connector.debug_print(
+                f"Received nextPageStartTime: {stream_state['last_page_start_time']}"
+            )
         elif next_page_start_time and next_page_token:
-            self._connector.debug_print("Received both nextPageToken and nextPageStartTime; prioritizing nextPageToken for continuation.")
+            self._connector.debug_print(
+                "Received both nextPageToken and nextPageStartTime; prioritizing nextPageToken for continuation."
+            )
 
     def _handle_empty_batch(self, batch, stream_state, is_poll_now, previous_start_time):
         """Handle batches without detections."""
         if "detections" not in batch:
             self._connector.debug_print("Received batch without detections (state update only)")
-            if not is_poll_now and (stream_state.get("last_page_token") or stream_state.get("last_page_start_time")):
+            if not is_poll_now and (
+                stream_state.get("last_page_token") or stream_state.get("last_page_start_time")
+            ):
                 self._save_state(
                     page_token=stream_state.get("last_page_token"),
                     page_start_time=stream_state.get("last_page_start_time"),
@@ -531,7 +572,9 @@ class OnPollAction(BaseAction):
         for detection_obj in detections_array:
             if not self._is_valid_detection(detection_obj):
                 stream_state["skipped_detections"] += 1
-                self._connector.debug_print(f"Skipped invalid detection #{stream_state['detection_count'] + stream_state['skipped_detections']}")
+                self._connector.debug_print(
+                    f"Skipped invalid detection #{stream_state['detection_count'] + stream_state['skipped_detections']}"
+                )
                 continue
 
             if not self._should_ingest_detection(detection_obj):
@@ -544,13 +587,17 @@ class OnPollAction(BaseAction):
             self._connector.save_progress(f"Received detection #{stream_state['detection_count']}")
 
             if stream_state["detection_count"] >= max_results:
-                self._connector.save_progress(f"Reached max results limit ({max_results}). Stopping ingestion.")
+                self._connector.save_progress(
+                    f"Reached max results limit ({max_results}). Stopping ingestion."
+                )
                 break
 
         if batch_detections:
             self._ingest_batch(batch_detections, stream_state)
 
-        if not is_poll_now and (stream_state.get("last_page_token") or stream_state.get("last_page_start_time")):
+        if not is_poll_now and (
+            stream_state.get("last_page_token") or stream_state.get("last_page_start_time")
+        ):
             self._save_state(
                 page_token=stream_state.get("last_page_token"),
                 page_start_time=stream_state.get("last_page_start_time"),
@@ -574,14 +621,18 @@ class OnPollAction(BaseAction):
                 f"Artifacts: {summary.get('total_artifacts_created', 0)}"
             )
         else:
-            self._connector.debug_print(f"Failed to ingest batch of {len(batch_detections)} detections")
+            self._connector.debug_print(
+                f"Failed to ingest batch of {len(batch_detections)} detections"
+            )
 
     def _handle_stream_error(self, error, stream_state, is_poll_now, previous_start_time):
         """Handle errors during stream processing."""
         error_msg = self._connector.utils._get_error_message_from_exception(error)
         self._connector.save_progress(error_msg)
 
-        if not is_poll_now and (stream_state.get("last_page_token") or stream_state.get("last_page_start_time")):
+        if not is_poll_now and (
+            stream_state.get("last_page_token") or stream_state.get("last_page_start_time")
+        ):
             self._connector.save_progress("Saving checkpoint before error recovery...")
             self._save_state(
                 page_token=stream_state.get("last_page_token"),
@@ -592,7 +643,9 @@ class OnPollAction(BaseAction):
 
     def _finalize_stream_state(self, stream_state, is_poll_now, previous_start_time):
         """Finalize stream state and save checkpoint."""
-        if not is_poll_now and (stream_state.get("last_page_token") or stream_state.get("last_page_start_time")):
+        if not is_poll_now and (
+            stream_state.get("last_page_token") or stream_state.get("last_page_start_time")
+        ):
             self._save_state(
                 page_token=stream_state.get("last_page_token"),
                 page_start_time=stream_state.get("last_page_start_time"),
@@ -620,7 +673,11 @@ class OnPollAction(BaseAction):
                 f"Successfully ingested {stream_state['detection_count']} detection(s) across {stream_state['total_containers_created']} container(s)",
             )
         else:
-            if stream_state["heartbeat_count"] == 0 and stream_state["detection_count"] == 0 and stream_state["skipped_detections"] == 0:
+            if (
+                stream_state["heartbeat_count"] == 0
+                and stream_state["detection_count"] == 0
+                and stream_state["skipped_detections"] == 0
+            ):
                 self._connector.save_progress("No response from API")
             else:
                 self._connector.save_progress("No detections to ingest")
@@ -657,19 +714,25 @@ class OnPollAction(BaseAction):
                 artifact = self._create_artifact(detection_data, default_severity)
 
                 if not artifact:
-                    self._connector.debug_print("No artifact created for detection, skipping container")
+                    self._connector.debug_print(
+                        "No artifact created for detection, skipping container"
+                    )
                     continue
 
                 container["artifacts"] = [artifact]
                 ret_val, message, container_id = self._connector.save_container(container)
 
                 if phantom.is_fail(ret_val):
-                    self._connector.debug_print(f"Failed to save container for detection: {message}")
+                    self._connector.debug_print(
+                        f"Failed to save container for detection: {message}"
+                    )
                     continue
 
                 containers_created += 1
                 artifacts_created += 1
-                self._connector.debug_print(f"Created container {container_id} for detection: {container['source_data_identifier']}")
+                self._connector.debug_print(
+                    f"Created container {container_id} for detection: {container['source_data_identifier']}"
+                )
 
             except Exception as e:
                 error_msg = self._connector.utils._get_error_message_from_exception(e)
@@ -687,7 +750,9 @@ class OnPollAction(BaseAction):
             "total_artifacts_created": artifacts_created,
         }
         self._action_result.set_summary(summary)
-        self._connector.save_progress(f"Ingestion complete. Containers: {containers_created}, Artifacts: {artifacts_created}")
+        self._connector.save_progress(
+            f"Ingestion complete. Containers: {containers_created}, Artifacts: {artifacts_created}"
+        )
 
     def _create_container(self, detection, default_severity):
         """
@@ -703,7 +768,9 @@ class OnPollAction(BaseAction):
             dict: Container dictionary
         """
         detection_data = detection.get("detection", {})
-        detection_details = detection_data[0] if detection_data and isinstance(detection_data, list) else {}
+        detection_details = (
+            detection_data[0] if detection_data and isinstance(detection_data, list) else {}
+        )
         rule_id = detection_details.get("ruleId", "unknown")
         rule_name = detection_details.get("ruleName", "Unknown Rule")
         alert_state = detection_details.get("alertState", "UNKNOWN")
@@ -745,7 +812,9 @@ class OnPollAction(BaseAction):
         """
         # Extract time window information
         detection_data = detection.get("detection", {})
-        detection_details = detection_data[0] if detection_data and isinstance(detection_data, list) else {}
+        detection_details = (
+            detection_data[0] if detection_data and isinstance(detection_data, list) else {}
+        )
         time_window = detection_details.get("timeWindow", {})
         time_window_start_time = time_window.get("startTime", "")
         time_window_end_time = time_window.get("endTime", "")
@@ -861,32 +930,46 @@ class OnPollAction(BaseAction):
             rule_id = detection_details.get("ruleId", "")
 
             # Debug: Log rule ID and name for filtering
-            self._connector.debug_print(f"Checking detection - Rule ID: '{rule_id}', Rule Name: '{rule_name}'")
+            self._connector.debug_print(
+                f"Checking detection - Rule ID: '{rule_id}', Rule Name: '{rule_name}'"
+            )
 
             # Priority 1: Check rule_name filters first
             # If filter_exclude_rule_names is True and rule name is in the filter list, skip it
             if self._excluded_rule_names and rule_name in self._excluded_rule_names:
-                self._connector.debug_print(f"Skipping detection with excluded rule name: {rule_name}")
+                self._connector.debug_print(
+                    f"Skipping detection with excluded rule name: {rule_name}"
+                )
                 return False
 
             # If filter_exclude_rule_names is False and rule name is not in the filter list, skip it
             if self._included_rule_names and rule_name not in self._included_rule_names:
-                self._connector.debug_print(f"Skipping detection with non-included rule name: {rule_name}")
+                self._connector.debug_print(
+                    f"Skipping detection with non-included rule name: {rule_name}"
+                )
                 return False
 
             if self._excluded_rule_ids and rule_id in self._excluded_rule_ids:
                 self._connector.debug_print(f"Skipping detection with excluded rule ID: {rule_id}")
                 return False
 
-            if hasattr(self, "_included_rule_ids") and self._included_rule_ids and rule_id not in self._included_rule_ids:
-                self._connector.debug_print(f"Skipping detection with non-included rule ID: {rule_id}")
+            if (
+                hasattr(self, "_included_rule_ids")
+                and self._included_rule_ids
+                and rule_id not in self._included_rule_ids
+            ):
+                self._connector.debug_print(
+                    f"Skipping detection with non-included rule ID: {rule_id}"
+                )
                 return False
 
             return True
 
         except Exception as e:
             error_msg = self._connector.utils._get_error_message_from_exception(e)
-            self._connector.debug_print(f"Error checking detection filters: {error_msg}. Including detection.")
+            self._connector.debug_print(
+                f"Error checking detection filters: {error_msg}. Including detection."
+            )
             return True
 
     def _save_state(
@@ -928,15 +1011,21 @@ class OnPollAction(BaseAction):
             if "page_token" in state:
                 state.pop("page_token", None)
                 state_updated = True
-                self._connector.debug_print("Cleared pageToken because nextPageStartTime was received.")
+                self._connector.debug_print(
+                    "Cleared pageToken because nextPageStartTime was received."
+                )
 
             current_start_time = state.get("page_start_time")
             if page_start_time != current_start_time:
                 state["page_start_time"] = page_start_time
                 state_updated = True
-                self._connector.debug_print(f"Saved checkpoint: pageStartTime={page_start_time} (changed from {current_start_time})")
+                self._connector.debug_print(
+                    f"Saved checkpoint: pageStartTime={page_start_time} (changed from {current_start_time})"
+                )
             else:
-                self._connector.debug_print(f"Skipping pageStartTime update: unchanged ({page_start_time})")
+                self._connector.debug_print(
+                    f"Skipping pageStartTime update: unchanged ({page_start_time})"
+                )
 
         # Only save state if something was updated
         if state_updated:

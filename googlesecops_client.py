@@ -44,7 +44,9 @@ class GoogleSecOpsClient:
 
         # Validate that service_account_json is not empty
         if not encoded_service_account:
-            raise ValueError("Service Account JSON is required. Please provide a valid service account JSON.")
+            raise ValueError(
+                "Service Account JSON is required. Please provide a valid service account JSON."
+            )
         try:
             service_account_credential = json.loads(encoded_service_account, strict=False)
         except json.decoder.JSONDecodeError as e:
@@ -60,17 +62,23 @@ class GoogleSecOpsClient:
         # Validate and parse scopes parameter
         scopes_str = config.get("scopes", "").strip()
         if not scopes_str:
-            raise ValueError("Scopes parameter is required. Please provide comma-separated OAuth scopes.")
+            raise ValueError(
+                "Scopes parameter is required. Please provide comma-separated OAuth scopes."
+            )
 
         # Split by comma and strip whitespace from each scope
         scopes_list = [scope.strip() for scope in scopes_str.split(",") if scope.strip()]
 
         if not scopes_list:
-            raise ValueError("Scopes parameter cannot be empty. Please provide at least one valid OAuth scope.")
+            raise ValueError(
+                "Scopes parameter cannot be empty. Please provide at least one valid OAuth scope."
+            )
 
         self._connector.debug_print(f"[GoogleSecOpsClient] Using scopes: {scopes_list}")
 
-        credentials = service_account.Credentials.from_service_account_info(service_account_credential, scopes=scopes_list)
+        credentials = service_account.Credentials.from_service_account_info(
+            service_account_credential, scopes=scopes_list
+        )
 
         self.http_client = auth_requests.AuthorizedSession(credentials)
 
@@ -141,7 +149,9 @@ class GoogleSecOpsClient:
                 self.start_time = parsed_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
             else:
                 self.start_time = start_time_config
-            self._connector.debug_print(f"[GoogleSecOpsClient] start_time validated and stored: {self.start_time}")
+            self._connector.debug_print(
+                f"[GoogleSecOpsClient] start_time validated and stored: {self.start_time}"
+            )
         else:
             self.start_time = None
 
@@ -166,7 +176,9 @@ class GoogleSecOpsClient:
                 self.start_time_poll_now = parsed_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
             else:
                 self.start_time_poll_now = start_time_poll_now_config
-            self._connector.debug_print(f"[GoogleSecOpsClient] start_time_poll_now validated and stored: {self.start_time_poll_now}")
+            self._connector.debug_print(
+                f"[GoogleSecOpsClient] start_time_poll_now validated and stored: {self.start_time_poll_now}"
+            )
         else:
             self.start_time_poll_now = None
 
@@ -180,8 +192,12 @@ class GoogleSecOpsClient:
         if rule_ids_filter:
             rule_ids = [rid.strip() for rid in rule_ids_filter.split(",") if rid.strip()]
             if exclude_rule_ids and not rule_ids:
-                raise ValueError("If exclude_rule_ids is enabled, rule_ids_for_ingestion is required and cannot be all rules ('-').")
-            self._connector.debug_print(f"[GoogleSecOpsClient] rule_ids_for_ingestion validated: {len(rule_ids)} rule(s)")
+                raise ValueError(
+                    "If exclude_rule_ids is enabled, rule_ids_for_ingestion is required and cannot be all rules ('-')."
+                )
+            self._connector.debug_print(
+                f"[GoogleSecOpsClient] rule_ids_for_ingestion validated: {len(rule_ids)} rule(s)"
+            )
 
         self.rule_ids_for_ingestion = rule_ids
         self.exclude_rule_ids = exclude_rule_ids
@@ -194,8 +210,12 @@ class GoogleSecOpsClient:
         if rule_names_filter:
             rule_names = [rn.strip() for rn in rule_names_filter.split(",") if rn.strip()]
             if exclude_rule_names and not rule_names:
-                raise ValueError("If exclude_rule_names is enabled, rule_names_for_ingestion is required and cannot be all rules ('-').")
-            self._connector.debug_print(f"[GoogleSecOpsClient] rule_names_for_ingestion validated: {len(rule_names)} rule(s)")
+                raise ValueError(
+                    "If exclude_rule_names is enabled, rule_names_for_ingestion is required and cannot be all rules ('-')."
+                )
+            self._connector.debug_print(
+                f"[GoogleSecOpsClient] rule_names_for_ingestion validated: {len(rule_names)} rule(s)"
+            )
 
         self.rule_names_for_ingestion = rule_names
         self.exclude_rule_names = exclude_rule_names
@@ -207,7 +227,9 @@ class GoogleSecOpsClient:
                 "max_results_scheduled_poll",
                 consts.DEFAULT_MAX_RESULTS_SCHEDULED_POLL,
             ),
-            "max_results_poll_now": config.get("max_results_poll_now", consts.DEFAULT_MAX_RESULTS_POLL_NOW),
+            "max_results_poll_now": config.get(
+                "max_results_poll_now", consts.DEFAULT_MAX_RESULTS_POLL_NOW
+            ),
         }
 
         for param_name, param_value in numeric_params.items():

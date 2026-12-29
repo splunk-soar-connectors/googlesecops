@@ -59,7 +59,9 @@ class ListEventsAction(BaseAction):
     def _extract_and_validate_parameters(self):
         """Extract and validate basic parameters."""
         asset_indicator_type = self._param.get("asset_indicator_type", "").lower()
-        asset_indicator_type = consts.ASSET_IDENTIFIER_NAME_DICT.get(asset_indicator_type, asset_indicator_type)
+        asset_indicator_type = consts.ASSET_IDENTIFIER_NAME_DICT.get(
+            asset_indicator_type, asset_indicator_type
+        )
         asset_indicator = self._param.get("asset_indicator", "").strip()
         preset_time_range = self._param.get("preset_time_range", "").lower()
 
@@ -70,14 +72,19 @@ class ListEventsAction(BaseAction):
             )
             return None
 
-        if asset_indicator_type == "assetIpAddress" and not self._connector.validator.validate_ip_address(asset_indicator):
+        if (
+            asset_indicator_type == "assetIpAddress"
+            and not self._connector.validator.validate_ip_address(asset_indicator)
+        ):
             self._action_result.set_status(
                 phantom.APP_ERROR,
                 "Please enter valid ip if asset indicator is ip address.",
             )
             return None
 
-        if asset_indicator_type == "mac" and not self._connector.validator.validate_mac_address(asset_indicator):
+        if asset_indicator_type == "mac" and not self._connector.validator.validate_mac_address(
+            asset_indicator
+        ):
             self._action_result.set_status(
                 phantom.APP_ERROR,
                 "Please enter valid mac if asset indicator is mac address.",
@@ -174,7 +181,9 @@ class ListEventsAction(BaseAction):
         """Validate reference_time parameter."""
         if not params["reference_time"]:
             params["reference_time"] = params["start_time"]
-            self._connector.debug_print(f"[list_events] reference_time not provided, defaulting to start_time: {params['reference_time']}")
+            self._connector.debug_print(
+                f"[list_events] reference_time not provided, defaulting to start_time: {params['reference_time']}"
+            )
 
         ret_val, _ = self._connector.validator.validate_time_parameter(
             self._action_result,

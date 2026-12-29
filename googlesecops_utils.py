@@ -39,7 +39,10 @@ class GoogleSecOpsUtils:
     def __init__(self, connector=None):
         self._connector = connector
 
-    _JWT_ALLOWED_CHARS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-")
+    _JWT_ALLOWED_CHARS = frozenset(
+        # The JWT alphabet is a public character set.
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-"  # pragma: allowlist secret
+    )
     _JWT_SCAN_CHARS = _JWT_ALLOWED_CHARS.union({"."})
 
     @staticmethod
@@ -151,7 +154,9 @@ class GoogleSecOpsUtils:
             sanitized = self._redact_jwt_like_strings(sanitized)
 
             # Redact bearer token values
-            sanitized = re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._~+/\-=]+", r"\1<redacted>", sanitized)  # NOSONAR
+            sanitized = re.sub(
+                r"(?i)(bearer\s+)[A-Za-z0-9._~+/\-=]+", r"\1<redacted>", sanitized
+            )  # NOSONAR
 
             # Redact key/value token-like string representations
             sanitized = re.sub(  # NOSONAR
@@ -290,7 +295,9 @@ class GoogleSecOpsUtils:
 
         if resp_json.get("message"):
             error_message = resp_json.get("message", "No error message provided")
-        message = f"Error from server. Status Code: {r.status_code} Data from server: {error_message}"
+        message = (
+            f"Error from server. Status Code: {r.status_code} Data from server: {error_message}"
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message))
 
@@ -319,9 +326,7 @@ class GoogleSecOpsUtils:
         if not r.text:
             return self._process_empty_response(r, action_result)
 
-        message = (
-            f"Can't process response from server. Status Code: {r.status_code} Data from server: {r.text.replace('{', '{{').replace('}', '}}')}"
-        )
+        message = f"Can't process response from server. Status Code: {r.status_code} Data from server: {r.text.replace('{', '{{').replace('}', '}}')}"
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -559,11 +564,15 @@ class GoogleSecOpsUtils:
 
             all_data.extend(data_items)
             total_fetched += len(data_items)
-            self._connector.debug_print(f"Added {len(data_items)} items, total_fetched now: {total_fetched}")
+            self._connector.debug_print(
+                f"Added {len(data_items)} items, total_fetched now: {total_fetched}"
+            )
             self._connector.save_progress(f"Fetched {total_fetched} items so far...")
 
             # Check if we should continue pagination
-            should_continue, next_token = self._should_continue_pagination(response, total_fetched, max_results)
+            should_continue, next_token = self._should_continue_pagination(
+                response, total_fetched, max_results
+            )
 
             if not should_continue:
                 break
@@ -589,11 +598,17 @@ class GoogleSecOpsUtils:
         kwargs,
     ):
         """Fetch a single page of results."""
-        self._connector.debug_print(f"Pagination loop iteration: total_fetched={total_fetched}/{max_results}")
+        self._connector.debug_print(
+            f"Pagination loop iteration: total_fetched={total_fetched}/{max_results}"
+        )
 
-        request_params = self._build_request_params(params_dict, max_results, total_fetched, current_page_token)
+        request_params = self._build_request_params(
+            params_dict, max_results, total_fetched, current_page_token
+        )
 
-        self._connector.debug_print(f"Making API call with page_token={'<present>' if current_page_token else '<none>'}")
+        self._connector.debug_print(
+            f"Making API call with page_token={'<present>' if current_page_token else '<none>'}"
+        )
 
         ret_val, response = self.make_rest_call(
             endpoint_template,
@@ -607,7 +622,9 @@ class GoogleSecOpsUtils:
             return (ret_val, None, None)
 
         data_items = response.get(data_key, [])
-        self._connector.debug_print(f"Extracted {len(data_items)} items from response (key: {data_key})")
+        self._connector.debug_print(
+            f"Extracted {len(data_items)} items from response (key: {data_key})"
+        )
 
         return (ret_val, response, data_items)
 
@@ -835,7 +852,9 @@ class Validator:
 
         # Validate future time
         if not allow_future:
-            validation_result = Validator._validate_not_future(action_result, param_name, time_value, parsed_time)
+            validation_result = Validator._validate_not_future(
+                action_result, param_name, time_value, parsed_time
+            )
             if validation_result:
                 return validation_result
 
@@ -982,10 +1001,14 @@ class Validator:
             ), None
 
         if parameter < 0:
-            return action_result.set_status(phantom.APP_ERROR, consts.ERROR_NEG_INT_PARAM.format(key=key)), None
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.ERROR_NEG_INT_PARAM.format(key=key)
+            ), None
 
         if not allow_zero and parameter == 0:
-            return action_result.set_status(phantom.APP_ERROR, consts.ERROR_ZERO_INT_PARAM.format(key=key)), None
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.ERROR_ZERO_INT_PARAM.format(key=key)
+            ), None
 
         if min_value is not None and parameter < min_value:
             return action_result.set_status(
@@ -1000,7 +1023,9 @@ class Validator:
         if max_value is not None and parameter > max_value:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                consts.ERROR_INVALID_INT_RANGE.format(key=key, min_value=min_value or 0, max_value=max_value),
+                consts.ERROR_INVALID_INT_RANGE.format(
+                    key=key, min_value=min_value or 0, max_value=max_value
+                ),
             ), None
 
         return phantom.APP_SUCCESS, parameter

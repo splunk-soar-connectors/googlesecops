@@ -37,7 +37,9 @@ class TestConnectivityAction(BaseAction):
             test_url = self._connector.client.base_url
 
             self._connector.debug_print("[test_connectivity] Making test API call to list rules")
-            ret_val, _ = self._connector.utils.make_rest_call(test_url, self._action_result, method="get")
+            ret_val, _ = self._connector.utils.make_rest_call(
+                test_url, self._action_result, method="get"
+            )
 
             if phantom.is_fail(ret_val):
                 self._connector.save_progress(consts.ERROR_TEST_CONNECTIVITY)

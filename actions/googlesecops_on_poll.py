@@ -22,7 +22,6 @@ import phantom.app as phantom
 import googlesecops_consts as consts
 from actions import BaseAction  # pylint: disable=import-error,no-name-in-module
 
-
 # Date format constant to avoid duplication
 DATE_FORMAT_RFC3339 = "%Y-%m-%dT%H:%M:%S.%fZ"
 
@@ -136,7 +135,7 @@ class OnPollAction(BaseAction):
         page_token = state.get("page_token")
         if page_token:
             self._connector.save_progress("Resuming with page token from state")
-            self._connector.debug_print(f"Using page_token")
+            self._connector.debug_print("Using page_token")
             return page_token, "", previous_start_time
 
         # Priority 2: Check for page_start_time in state
@@ -522,7 +521,7 @@ class OnPollAction(BaseAction):
 
         if next_page_token:
             stream_state["last_page_token"] = next_page_token
-            self._connector.debug_print(f"Received nextPageToken")
+            self._connector.debug_print("Received nextPageToken")
 
         # nextPageStartTime without nextPageToken means end-of-page window.
         # Clear token so the next cycle uses page_start_time.
@@ -1006,7 +1005,7 @@ class OnPollAction(BaseAction):
             if state.get("page_token") != page_token:
                 state["page_token"] = page_token
                 state_updated = True
-                self._connector.debug_print(f"Saved checkpoint")
+                self._connector.debug_print("Saved checkpoint")
         elif page_start_time:
             if "page_token" in state:
                 state.pop("page_token", None)

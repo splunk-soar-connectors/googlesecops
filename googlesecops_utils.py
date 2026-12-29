@@ -729,7 +729,6 @@ class Validator:
         Returns:
             tuple: (status, parsed_datetime_object or None)
         """
-        import re
 
         # Handle None/empty values
         if not time_value:
@@ -830,7 +829,6 @@ class Validator:
     @staticmethod
     def _parse_rfc3339_time(action_result, time_value, param_name, allow_future, max_days_past):
         """Parse RFC 3339 time format."""
-        import re
         from datetime import datetime
 
         rfc3339_pattern = re.compile(

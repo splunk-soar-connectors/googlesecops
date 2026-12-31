@@ -901,10 +901,7 @@ class OnPollAction(BaseAction):
                 return False
 
             # Check for required fields in detection_obj
-            if "id" not in detection_obj:
-                return False
-
-            return True
+            return "id" in detection_obj
 
         except Exception:
             return False

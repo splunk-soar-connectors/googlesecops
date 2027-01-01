@@ -1,4 +1,4 @@
-# File: actions/__init__.py
+# This source file is actions/__init__.py.
 #
 # Copyright (c) 2026 Google LLC
 #

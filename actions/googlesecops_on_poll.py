@@ -1,4 +1,4 @@
-# File: googlesecops_on_poll.py
+# This source file is googlesecops_on_poll.py.
 #
 # Copyright (c) 2026 Google LLC
 #

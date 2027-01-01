@@ -1,4 +1,4 @@
-# File: actions/googlesecops_test_connectivity.py
+# This source file is actions/googlesecops_test_connectivity.py.
 #
 # Copyright (c) 2026 Google LLC
 #

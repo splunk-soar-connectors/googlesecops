@@ -1,4 +1,4 @@
-# File: googlesecops_connector.py
+# This source file is googlesecops_connector.py.
 #
 # Copyright (c) 2026 Google
 #
@@ -149,7 +149,7 @@ def main():
             login_url = GoogleSecOpsConnector._get_phantom_base_url() + "/login"
 
             print("Accessing the Login page")
-            # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+            # nosemgrep: python.requests.best-practice.use-timeout.use-timeout  # noqa: ERA001
             r = requests.get(login_url, verify=verify)
             csrftoken = r.cookies["csrftoken"]
 

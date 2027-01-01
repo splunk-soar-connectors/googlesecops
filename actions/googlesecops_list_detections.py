@@ -1,4 +1,4 @@
-# File: actions/googlesecops_list_detections.py
+# This source file is actions/googlesecops_list_detections.py.
 #
 # Copyright (c) 2026 Google LLC
 #

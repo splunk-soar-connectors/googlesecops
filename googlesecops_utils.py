@@ -1,4 +1,4 @@
-# File: googlesecops_utils.py
+# This source file is googlesecops_utils.py.
 #
 # Copyright (c) 2026 Google
 #

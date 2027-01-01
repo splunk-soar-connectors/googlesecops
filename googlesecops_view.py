@@ -1,4 +1,4 @@
-# File: googlesecops_view.py
+# This source file is googlesecops_view.py.
 #
 # Copyright (c) 2026 Google
 #

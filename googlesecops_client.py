@@ -1,4 +1,4 @@
-# File: googlesecops_client.py
+# This source file is googlesecops_client.py.
 #
 # Copyright (c) 2026 Google
 #

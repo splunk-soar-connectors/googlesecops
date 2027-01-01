@@ -1,4 +1,4 @@
-# File: googlesecops_consts.py
+# This source file is googlesecops_consts.py.
 #
 # Copyright (c) 2026 Google
 #
